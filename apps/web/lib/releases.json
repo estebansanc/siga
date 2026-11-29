@@ -2,6 +2,19 @@
   "releases": [
     {
       "stage": "Alpha",
+      "number": "0.3",
+      "date": "2026-11-29",
+      "changes": [
+        "Ahora podés finalizar un aviso vigente o programado desde Avisos → Publicados, si sos Bedel o Autoridad",
+        "Al finalizar un aviso, desaparece de los avisos vigentes y del encabezado para todos, sin recargar",
+        "Los avisos finalizados quedan en el historial con quién los finalizó y cuándo",
+        "Al reabrir la institución podés reanudar las clases que suspendió el cierre, con la opción marcada por defecto",
+        "Las clases reanudadas vuelven al estado previo al cierre y te informamos cuántas se reanudaron",
+        "Las clases suspendidas por el docente o que ya terminaron siguen suspendidas al reabrir"
+      ]
+    },
+    {
+      "stage": "Alpha",
       "number": "0.2",
       "date": "2026-11-10",
       "changes": [
