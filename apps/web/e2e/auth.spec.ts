@@ -70,7 +70,8 @@ test.describe("Autenticación", () => {
 
     await page.getByLabel("Contraseña").fill(user.password);
     await page.getByRole("button", { name: "Ingresar" }).click();
-    await expect(page.getByText(message ?? "")).toBeVisible();
+    // El aviso del intento anterior puede seguir en pantalla junto al nuevo, con el mismo texto.
+    await expect(page.getByText(message ?? "").last()).toBeVisible();
     await expect(page).toHaveURL(/\/login/);
   });
 

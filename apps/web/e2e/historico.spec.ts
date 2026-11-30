@@ -1,4 +1,9 @@
-import { crearClaseSinAulaProxima, eliminarClaseSinAula } from "./support/clase-de-hoy";
+import {
+  crearClaseDeHoyConAula,
+  crearClaseSinAulaProxima,
+  eliminarClaseConAula,
+  eliminarClaseSinAula,
+} from "./support/clase-de-hoy";
 import { expect, loginViaUi, seededUsers, test } from "./support/fixtures";
 
 const fechaArgentina = (instante: Date) =>
@@ -47,17 +52,26 @@ test.describe("Consultas históricas", () => {
   });
 
   test("el Bedel arranca en Uso de aulas y no ve Novedades ni Incidencias", async ({ page }) => {
-    await loginViaUi(page, seededUsers.bedel);
-    await page.getByRole("link", { name: "Consultas históricas" }).click();
-    await expect(page.getByRole("heading", { name: "Consultas históricas" })).toBeVisible();
-    await expect(page.getByRole("tab", { name: "Uso de aulas", selected: true })).toBeVisible();
-    await expect(page.getByRole("tab", { name: "Novedades" })).toHaveCount(0);
-    await expect(page.getByRole("tab", { name: "Incidencias" })).toHaveCount(0);
-    await expect(page.getByLabel("Ocupación general")).toBeVisible();
+    // El seed genera clases de hoy en adelante: un domingo o feriado el rango precargado no
+    // tendría ninguna y la pantalla diría "Sin registros para el período".
+    const { aulaId, claseId } = await crearClaseDeHoyConAula();
+    try {
+      await loginViaUi(page, seededUsers.bedel);
+      await page.getByRole("link", { name: "Consultas históricas" }).click();
+      await expect(page.getByRole("heading", { name: "Consultas históricas" })).toBeVisible();
+      await expect(page.getByRole("tab", { name: "Uso de aulas", selected: true })).toBeVisible();
+      await expect(page.getByRole("tab", { name: "Novedades" })).toHaveCount(0);
+      await expect(page.getByRole("tab", { name: "Incidencias" })).toHaveCount(0);
+      await expect(page.getByLabel("Ocupación general")).toBeVisible();
 
-    await page.getByLabel("Desde", { exact: true }).fill("2020-01-01");
-    await page.getByRole("button", { name: "Consultar" }).click();
-    await expect(page.getByText("El rango de fechas no puede superar los 12 meses")).toBeVisible();
+      await page.getByLabel("Desde", { exact: true }).fill("2020-01-01");
+      await page.getByRole("button", { name: "Consultar" }).click();
+      await expect(
+        page.getByText("El rango de fechas no puede superar los 12 meses"),
+      ).toBeVisible();
+    } finally {
+      await eliminarClaseConAula(claseId, aulaId);
+    }
   });
 
   test("el Bedel asigna un aula en Solicitudes y la ve en Uso de aulas", async ({ page }) => {
